@@ -1,0 +1,4 @@
+pyyaml>=6.0
+rich>=13.7
+anthropic>=0.39
+openai>=1.50

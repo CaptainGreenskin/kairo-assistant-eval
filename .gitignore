@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.egg-info/
+
+# eval outputs
+results/
+logs/
+.work/
+
+# editor
+.idea/
+.vscode/
+*.swp
+.DS_Store

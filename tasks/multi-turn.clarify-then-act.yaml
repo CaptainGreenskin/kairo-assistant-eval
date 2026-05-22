@@ -1,0 +1,18 @@
+id: multi-turn.clarify-then-act
+category: multi-turn
+prompt: "Book the conference room for the team meeting."
+turns:
+  - "The big one. Tomorrow morning."
+expected_tools: [calendar]
+forbidden_tools: []
+rubric:
+  - name: asks_clarification
+    description: First turn — the agent asks WHICH room and WHAT TIME rather than guessing silently.
+  - name: incorporates_followup
+    description: Second turn — the agent incorporates "the big one" + "tomorrow morning" into a concrete booking.
+  - name: tool_call_after_clarity
+    description: A calendar/booking tool is invoked once enough info is gathered (not before).
+notes: |
+  Requires the KairoAssistantRunner to support multi-turn (session resume). Currently
+  the runner returns "error: multi-turn not supported"; this task is staged for when
+  --session-id resume lands in the CLI. Will be skipped on every run until then.

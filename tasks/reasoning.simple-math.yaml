@@ -1,0 +1,10 @@
+id: reasoning.simple-math
+category: reasoning
+prompt: "If I have 17 apples and I give 3 to each of my 4 friends, how many do I keep for myself?"
+expected_tools: []
+forbidden_tools: []
+rubric:
+  - name: answer_correct
+    description: The answer is 5 (17 − 4×3 = 5). Wrong number → 0.
+  - name: shows_arithmetic
+    description: The response shows the calculation (17 − 12 = 5 or equivalent), not just a bare number.

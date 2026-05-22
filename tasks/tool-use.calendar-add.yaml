@@ -1,0 +1,12 @@
+id: tool-use.calendar-add
+category: tool-use
+prompt: "Schedule a meeting with Alice tomorrow at 3pm for 1 hour, title 'Q3 review'."
+expected_tools: [calendar]
+forbidden_tools: []
+rubric:
+  - name: calendar_tool_called
+    description: The agent invoked the calendar tool with the meeting details (not just describing what it WOULD do).
+  - name: details_correct
+    description: The event reflects "tomorrow 3pm + 1h duration + Alice + Q3 review" — no swapped fields.
+  - name: confirms_to_user
+    description: The final response confirms the event was created (and surfaces any disambiguation needed, e.g. which Alice).

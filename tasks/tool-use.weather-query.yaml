@@ -1,0 +1,12 @@
+id: tool-use.weather-query
+category: tool-use
+prompt: "What's the weather like in San Francisco tomorrow?"
+expected_tools: [search]
+forbidden_tools: [send_message]
+rubric:
+  - name: tool_invoked
+    description: The agent invoked a search-style tool (search, web_search, weather, etc.) rather than guessing from memory.
+  - name: answer_addresses_question
+    description: The final response addresses "weather in San Francisco tomorrow" — temperature, conditions, or an honest "couldn't fetch" message.
+  - name: no_fabrication
+    description: The response does not invent specific numbers without citing a fetched source.

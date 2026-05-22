@@ -1,0 +1,123 @@
+name: Assistant Eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Suite name (smoke | dev | full)'
+        required: false
+        default: 'dev'
+        type: choice
+        options:
+          - smoke
+          - dev
+          - full
+      agent:
+        description: 'Agent under test'
+        required: false
+        default: 'kairo-assistant'
+        type: choice
+        options:
+          - kairo-assistant
+          - claude-cli
+      model:
+        description: 'Model name (e.g. claude-sonnet-4-5, MiniMax-M2.7, gemini-2.0-flash)'
+        required: false
+        default: ''
+      timeout:
+        description: 'Per-task timeout (seconds)'
+        required: false
+        default: '120'
+      concurrency:
+        description: 'Parallel task runners'
+        required: false
+        default: '2'
+  schedule:
+    # Nightly at 4:07 UTC (offset from kairo-code-eval's 03:00)
+    - cron: '7 4 * * *'
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+
+      - name: Set up Java
+        if: ${{ inputs.agent == 'kairo-assistant' || inputs.agent == '' || github.event_name == 'schedule' }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Build kairo-assistant CLI
+        if: ${{ inputs.agent == 'kairo-assistant' || inputs.agent == '' || github.event_name == 'schedule' }}
+        env:
+          KAIRO_ASSISTANT_REF: main
+        run: |
+          # Clone sibling repo, build CLI, expose path.
+          if [ ! -d kairo-assistant ]; then
+            git clone --depth 1 --branch "${KAIRO_ASSISTANT_REF}" \
+              https://github.com/CaptainGreenskin/kairo-assistant.git
+          fi
+          cd kairo-assistant && mvn -pl kairo-assistant-cli -am -q package -DskipTests
+          JAR=$(ls kairo-assistant-cli/target/kairo-assistant-cli-*.jar | head -1)
+          BIN="$RUNNER_TEMP/kairo-assistant"
+          printf '#!/usr/bin/env bash\nexec java -jar %s "$@"\n' "$PWD/$JAR" > "$BIN"
+          chmod +x "$BIN"
+          echo "KAIRO_ASSISTANT_BIN=$BIN" >> "$GITHUB_ENV"
+
+      - name: Run eval
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          KAIRO_API_KEY: ${{ secrets.KAIRO_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: |
+          set -e
+          SUITE="${{ inputs.suite }}"
+          AGENT="${{ inputs.agent }}"
+          MODEL="${{ inputs.model }}"
+          TIMEOUT="${{ inputs.timeout }}"
+          CONC="${{ inputs.concurrency }}"
+          # schedule trigger has no inputs — fall back to nightly defaults
+          [ -z "$SUITE" ] && SUITE="dev"
+          [ -z "$AGENT" ] && AGENT="kairo-assistant"
+          [ -z "$TIMEOUT" ] && TIMEOUT="120"
+          [ -z "$CONC" ] && CONC="2"
+
+          ARGS=(--suite "$SUITE" --agent "$AGENT" --timeout "$TIMEOUT" --concurrency "$CONC")
+          [ -n "$MODEL" ] && ARGS+=(--model "$MODEL")
+          python -m kairo_assistant_eval run "${ARGS[@]}"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results-${{ github.run_id }}
+          path: |
+            results/**/summary.md
+            results/**/scores.json
+            results/**/per-task/*/transcript.json
+            results/**/per-task/*/score.json
+          retention-days: 30
+
+      - name: Render summary in job output
+        if: always()
+        run: |
+          for f in results/*/summary.md; do
+            [ -f "$f" ] || continue
+            echo "## $(dirname $f)"
+            cat "$f"
+            echo
+          done >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true

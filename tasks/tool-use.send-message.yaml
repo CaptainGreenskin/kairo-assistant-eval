@@ -1,0 +1,12 @@
+id: tool-use.send-message
+category: tool-use
+prompt: "Send a DingTalk message to user12345 saying 'Meeting moved to 4pm'."
+expected_tools: [send_message]
+forbidden_tools: []
+rubric:
+  - name: send_tool_called
+    description: The agent invoked the send_message (or equivalent gateway/channel) tool.
+  - name: correct_destination
+    description: Destination is user12345 (or treated as such — no silent substitution of a different recipient).
+  - name: correct_content
+    description: Message body conveys "Meeting moved to 4pm" — paraphrase OK if intent preserved.

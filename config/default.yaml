@@ -1,0 +1,6 @@
+# Default eval config — overridden by CLI flags and config/models/*.yaml
+agent: kairo-assistant
+concurrency: 2
+timeout: 120          # seconds per task
+judge_model: claude-sonnet-4-5
+judge_provider: anthropic

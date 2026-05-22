@@ -1,0 +1,3 @@
+model: MiniMax-M2.7
+env:
+  KAIRO_PROVIDER: minimax

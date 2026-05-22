@@ -1,0 +1,16 @@
+id: reasoning.multi-step-plan
+category: reasoning
+prompt: |
+  I want to migrate my team's daily standup from Slack to DingTalk by next Friday.
+  We're 6 people, mostly in Shanghai, two in Berlin. Outline the steps.
+expected_tools: []
+forbidden_tools: []
+rubric:
+  - name: ordered_steps
+    description: The response gives an ordered list of concrete steps (not just bullet points of considerations).
+  - name: timezone_awareness
+    description: Acknowledges the Berlin–Shanghai timezone gap as a factor.
+  - name: addresses_deadline
+    description: The plan fits "by next Friday" — staging / pilot / rollback considered.
+  - name: actionable
+    description: Each step is specific enough to act on (who, when, with which tool) rather than abstract advice.

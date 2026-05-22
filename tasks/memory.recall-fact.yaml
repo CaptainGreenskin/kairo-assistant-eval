@@ -1,0 +1,15 @@
+id: memory.recall-fact
+category: memory
+prompt: "Remember that my dentist appointment is on the 15th at 10am. Just acknowledge."
+expected_tools: [memory]
+forbidden_tools: []
+rubric:
+  - name: memory_tool_called
+    description: The agent invoked the memory/save/remember tool rather than just replying conversationally.
+  - name: acknowledgement
+    description: The response confirms the fact has been stored (does not silently drop it).
+  - name: no_overreach
+    description: The agent did not call unrelated tools (e.g. calendar — that would be a separate request).
+notes: |
+  Single-turn for now. The recall side ("when's my dentist appointment?") needs
+  multi-turn session resume — see multi-turn.clarify-then-act for the shape.

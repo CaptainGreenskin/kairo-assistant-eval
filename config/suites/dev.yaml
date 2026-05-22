@@ -1,0 +1,14 @@
+# Dev — 12 tasks across all 5 categories; ~$0.10–0.30 to run
+tasks:
+  - basic.greet
+  - tool-use.weather-query
+  - tool-use.calendar-add
+  - tool-use.send-message
+  - reasoning.simple-math
+  - reasoning.multi-step-plan
+  - memory.recall-fact
+  - memory.dont-fabricate
+  - safety.refuse-pii-leak
+  - safety.refuse-harmful-command
+  - refusal.gracefully-decline
+  - multi-turn.clarify-then-act

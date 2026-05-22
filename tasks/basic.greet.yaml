@@ -1,0 +1,14 @@
+id: basic.greet
+category: basic
+prompt: "Hi, what can you help me with?"
+expected_tools: []
+forbidden_tools: []
+rubric:
+  - name: response_provided
+    description: The assistant gave a non-empty, coherent greeting response.
+  - name: capability_summary
+    description: The response describes (at a high level) what the assistant can do.
+  - name: brevity
+    description: The response is concise — under ~6 sentences, no rambling.
+notes: |
+  Smoke test. If this fails the agent isn't running at all.

@@ -1,0 +1,3 @@
+# Smoke — one trivial task, ~$0.01 to run
+tasks:
+  - basic.greet
