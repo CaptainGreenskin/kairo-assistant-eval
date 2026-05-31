@@ -1,11 +1,15 @@
-.PHONY: install smoke dev full clean format help
+.PHONY: install check smoke dev full clean format help
 
 PYTHON ?= python3
 
 help:
 	@echo "Usage:"
 	@echo "  make install         - pip install -r requirements.txt"
+	@echo "  make check           - no-API-key preflight (tasks/suites + agent binary)"
 	@echo "  make smoke           - run smoke suite (1 task)"
+
+check:
+	$(PYTHON) -m kairo_assistant_eval check
 	@echo "  make dev             - run dev suite (12 tasks)"
 	@echo "  make full            - run full suite (all tasks)"
 	@echo "  make score RESULTS=results/<ts>  - re-score existing predictions"
