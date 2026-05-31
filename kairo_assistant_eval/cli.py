@@ -55,6 +55,57 @@ def cmd_list(_args) -> int:
     return 0
 
 
+def cmd_check(args) -> int:
+    """No-API-key preflight: validate tasks/suites parse and the agent binary is launchable."""
+    import shutil
+
+    ok = True
+
+    try:
+        tasks = load_all_tasks()
+        print(f"[ok] {len(tasks)} tasks parsed")
+    except Exception as e:  # noqa: BLE001
+        print(f"[FAIL] tasks failed to parse: {e}")
+        return 1
+
+    suites_dir = _EVAL_ROOT / "config" / "suites"
+    for s in sorted(p.stem for p in suites_dir.glob("*.yaml")):
+        try:
+            load_suite(s)
+            print(f"[ok] suite '{s}' resolves")
+        except Exception as e:  # noqa: BLE001
+            print(f"[FAIL] suite '{s}': {e}")
+            ok = False
+
+    agent = args.agent or _load_default_config().get("agent", "kairo-assistant")
+    try:
+        get_runner(agent)
+        print(f"[ok] agent runner '{agent}' resolves")
+    except Exception as e:  # noqa: BLE001
+        print(f"[FAIL] agent runner '{agent}': {e}")
+        return 1
+
+    if agent == "kairo-assistant":
+        binary = os.environ.get("KAIRO_ASSISTANT_BIN", "kairo-assistant")
+        resolved = shutil.which(binary) or (
+            binary if (os.path.isfile(binary) and os.access(binary, os.X_OK)) else None
+        )
+        if resolved:
+            print(f"[ok] kairo-assistant binary: {resolved}")
+        else:
+            print(
+                f"[FAIL] kairo-assistant binary '{binary}' not found/executable. "
+                "Build the CLI and set KAIRO_ASSISTANT_BIN to repo/bin/kairo-assistant."
+            )
+            ok = False
+
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        print("[warn] ANTHROPIC_API_KEY unset — needed by the judge for `run`, not for `check`.")
+
+    print("\n" + ("PASS — ready to run." if ok else "FAIL — fix the items above before `run`."))
+    return 0 if ok else 1
+
+
 def cmd_run(args) -> int:
     defaults = _load_default_config()
     cfg = {**defaults, **{k: v for k, v in vars(args).items() if v is not None}}
@@ -159,6 +210,12 @@ def main(argv: list[str] | None = None) -> int:
 
     p_list = sub.add_parser("list", help="list tasks and suites")
     p_list.set_defaults(func=cmd_list)
+
+    p_check = sub.add_parser(
+        "check", help="no-API-key preflight: validate tasks/suites + agent binary"
+    )
+    p_check.add_argument("--agent", help="agent name (default from config)")
+    p_check.set_defaults(func=cmd_check)
 
     p_run = sub.add_parser("run", help="run one agent against a suite of tasks")
     p_run.add_argument("--suite", help="suite name from config/suites/")
